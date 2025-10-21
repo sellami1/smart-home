@@ -1,7 +1,12 @@
 <div class="card">
     <div class="card-body">
-        {{ appareilName }} - <b>{{ appareilStatus }} </b>
-        <button class="btn btn-success">Allumer</button>
+        <!-- {{ appareilName }} - <b>{{ appareilStatus }} </b> -->
+        <!-- <button class="btn btn-success">Allumer</button> -->
+        <input type="text" [(ngModel)]="appareilName">
+        <li [ngClass]="{ 'text-success': appareilStatus === 'Allumé', 'text-danger': appareilStatus === 'Eteint' }">
+            {{ appareilName }}
+        </li>
+        <button (click)="onSwitch()">Switcher</button>
     </div>
 </div>
 <!-- <br> -->

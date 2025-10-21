@@ -6,8 +6,8 @@
     <div class="col-6">
       <app-premier></app-premier>
       <ul>
-        <app-appareil *ngFor="let appareil of appareilList" [appareilName]="appareil.name"
-          [appareilStatus]="appareil.status"></app-appareil>
+        <app-appareil *ngFor="let appareil of appareilList; let i = index" [appareilName]="appareil.name"
+          [appareilStatus]="appareil.status" [index]="i"></app-appareil>
       </ul>
       <button class="btn btn-primary" [disabled]="isDisabled" (click)="onAllumer()">Allumer tout</button>
     </div>

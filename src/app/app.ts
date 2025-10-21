@@ -1,4 +1,6 @@
 import { Component, signal } from '@angular/core';
+import { AppareilService } from './services/appareil.service';
+import { Appareil } from './models/appareil.model';
 
 @Component({
   selector: 'app-root',
@@ -7,27 +9,25 @@ import { Component, signal } from '@angular/core';
   styleUrl: './app.css'
 })
 export class App {
+  
   protected readonly title = signal('smart-home');
-
+ 
   isDisabled = true;
+  appareilList: Appareil[] = [];
 
-  appareilList = [
-    { name: "Machine à laver", status: "Eteint" },
-    { name: "Tv", status: "Allumé" },
-    { name: "Climatiseur", status: "Eteint" },
-    { name: "PC", status: "Allumé" },
-    { name: "Micro onde", status: "Eteint" },
-    { name: "Four", status: "Allumé" },
-    { name: "Aspirateur", status: "Eteint" },
-  ];
+  constructor(private appareilService: AppareilService) { }
 
   ngOnInit() {
-    setTimeout(() => {
-      this.isDisabled = false;
-    }, 4000);
+    this.appareilList = this.appareilService.appareils;
   }
 
   onAllumer() {
     console.log('Allumer tout !');
+  }
+
+  onEteindre() {
+    if (confirm("Etes-vous sûr de vouloir éteindre tous vos appareils ?")) {
+      this.appareilService.switchOffAll();
+    }
   }
 }
