@@ -1,12 +1,32 @@
-<div class="card">
-    <div class="card-body">
-        <!-- {{ appareilName }} - <b>{{ appareilStatus }} </b> -->
-        <!-- <button class="btn btn-success">Allumer</button> -->
-        <input type="text" [(ngModel)]="appareilName">
-        <li [ngClass]="{ 'text-success': appareilStatus === 'Allumé', 'text-danger': appareilStatus === 'Eteint' }">
-            {{ appareilName }}
-        </li>
-        <button (click)="onSwitch()">Switcher</button>
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Liste des Appareils</h2>
+
+    <!-- Boutons Allumer Tout et Éteindre Tout -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-auto">
+            <button class="btn btn-success me-2" (click)="onSwitchAllOn()">Allumer Tout</button>
+            <button class="btn btn-danger" (click)="onSwitchAllOff()">Éteindre Tout</button>
+        </div>
+    </div>
+
+    <!-- Liste des appareils -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <div class="col" *ngFor="let appareil of appareils; let i = index">
+            <div class="card h-100 shadow-sm"
+                [ngClass]="{'border-success': appareil.status === 'Allumé', 'border-danger': appareil.status === 'Éteint'}">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ appareil.name }}</h5>
+                    <p class="card-text">
+                        <span class="badge"
+                            [ngClass]="{'bg-success': appareil.status === 'Allumé', 'bg-danger': appareil.status === 'Éteint'}">
+                            {{ appareil.status }}
+                        </span>
+                    </p>
+                    <button class="btn btn-primary w-100" (click)="onSwitch(i)">
+                        {{ appareil.status === 'Allumé' ? 'Éteindre' : 'Allumer' }}
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
-<!-- <br> -->

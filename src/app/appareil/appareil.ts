@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { AppareilService } from '../services/appareil.service';
+import { AppareilModel } from '../models/appareil.model';
 
 @Component({
   selector: 'app-appareil',
@@ -8,22 +9,31 @@ import { AppareilService } from '../services/appareil.service';
   styleUrl: './appareil.css'
 })
 export class Appareil {
-  @Input() appareilName: string = "";
-  @Input() appareilStatus: string = "";
-  @Input() index: number = 0;
+  appareils: AppareilModel[] = [];
 
-  constructor(private appareilService: AppareilService) {}
+  constructor(private appareilService: AppareilService) { }
 
-  getStatus() {
-    return this.appareilStatus;
+  ngOnInit() {
+    this.appareils = this.appareilService.appareilsList;
   }
 
-  onSwitch() {
-    if (this.appareilStatus === 'Allumé') {
-      this.appareilService.switchOffOne(this.index);
+  onSwitch(index: number) {
+    const appareil = this.appareils[index];
+    if (appareil.status === 'Allumé') {
+      this.appareilService.switchOffOne(index);
     } else {
-      this.appareilService.switchOnOne(this.index);
+      this.appareilService.switchOnOne(index);
     }
+  }
+
+  onSwitchAllOn() {
+    this.appareilService.switchOnAll();
+    this.appareils = this.appareilService.appareilsList;
+  }
+
+  onSwitchAllOff() {
+    this.appareilService.switchOffAll();
+    this.appareils = this.appareilService.appareilsList;
   }
 
 }

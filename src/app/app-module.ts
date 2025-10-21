@@ -3,15 +3,19 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
-import { Premier } from './premier/premier';
 import { Appareil } from './appareil/appareil';
 import { FormsModule } from '@angular/forms';
+import { Authentif } from './authentif/authentif';
+import { Welcome } from './welcome/welcome';
+import { Contact } from './contact/contact';
 
 @NgModule({
   declarations: [
     App,
-    Premier,
-    Appareil
+    Appareil,
+    Authentif,
+    Welcome,
+    Contact
   ],
   imports: [
     BrowserModule,

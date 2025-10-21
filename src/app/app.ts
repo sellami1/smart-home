@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { AppareilService } from './services/appareil.service';
-import { Appareil } from './models/appareil.model';
+import { AppareilModel } from './models/appareil.model';
 
 @Component({
   selector: 'app-root',
@@ -13,12 +13,12 @@ export class App {
   protected readonly title = signal('smart-home');
  
   isDisabled = true;
-  appareilList: Appareil[] = [];
+  appareilList: AppareilModel[] = [];
 
   constructor(private appareilService: AppareilService) { }
 
   ngOnInit() {
-    this.appareilList = this.appareilService.appareils;
+    this.appareilList = this.appareilService.appareilsList;
   }
 
   onAllumer() {

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Premier } from './premier';
+import { Welcome } from './welcome';
 
-describe('Premier', () => {
-  let component: Premier;
-  let fixture: ComponentFixture<Premier>;
+describe('Welcome', () => {
+  let component: Welcome;
+  let fixture: ComponentFixture<Welcome>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [Premier]
+      declarations: [Welcome]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Premier);
+    fixture = TestBed.createComponent(Welcome);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
