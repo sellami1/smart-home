@@ -9,6 +9,8 @@ import { Authentif } from './authentif/authentif';
 import { Welcome } from './welcome/welcome';
 import { Contact } from './contact/contact';
 
+import { provideHttpClient } from '@angular/common/http';
+
 @NgModule({
   declarations: [
     App,
@@ -24,7 +26,8 @@ import { Contact } from './contact/contact';
   ],
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection()
+    provideZonelessChangeDetection(),
+    provideHttpClient()
   ],
   bootstrap: [App]
 })

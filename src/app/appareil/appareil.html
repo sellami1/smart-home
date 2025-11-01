@@ -1,6 +1,14 @@
 <div class="container mt-5">
     <h2 class="text-center mb-4">Liste des Appareils</h2>
 
+    <!-- Spinner de chargement Bootstrap -->
+    <div *ngIf="isLoading" class="d-flex justify-content-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+        </div>
+        <p class="text-center mt-2">Veuillez patienter, les appareils sont en cours de chargement...</p>
+    </div>
+
     <!-- Boutons Allumer Tout et Éteindre Tout -->
     <div class="row justify-content-center mb-4">
         <div class="col-auto">
