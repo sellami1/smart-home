@@ -1,59 +1,236 @@
-# SmartHome
+# Smart Home Device Manager — Angular Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.6.
+A clean, production-minded Angular frontend to manage smart home devices (list, add, toggle status, edit name, delete).
+Built with reactive patterns: typed models, a service layer, a single `vm$` view-model observable, `OnPush` change detection, per-device action state management, and simple form validation.
 
-## Development server
+---
 
-To start a local development server, run:
+## Table of contents
+
+* [Features](#features)
+* [Prerequisites](#prerequisites)
+* [Quick start](#quick-start)
+* [Environment / Configuration](#environment--configuration)
+* [Available scripts](#available-scripts)
+* [Project structure](#project-structure)
+* [API contract (expected backend)](#api-contract-expected-backend)
+* [Implementation notes & patterns](#implementation-notes--patterns)
+* [Testing](#testing)
+* [Troubleshooting](#troubleshooting)
+* [Possible improvements](#possible-improvements)
+* [License](#license)
+
+---
+
+## Features
+
+* List devices in responsive cards (name, `_id`, status badge)
+* Add new device (create form with validation)
+* Toggle device status (ON / OFF)
+* Inline edit device name (save / cancel, Enter/Escape key support)
+* Delete device (confirmation)
+* Per-device action locking (prevents concurrent actions on the same device)
+* Loading / error states and retry
+* Bootstrap-ready markup (easy to swap to Material)
+
+---
+
+## Prerequisites
+
+* Node.js (v16+ recommended)
+* npm (or yarn)
+* Angular CLI (optional but convenient): `npm i -g @angular/cli`
+
+This project assumes a standard Angular workspace (created with `ng new` or similar).
+
+---
+
+## Quick start
+
+1. Clone the repo (or copy the frontend files into your Angular app).
+2. Install dependencies:
 
 ```bash
+npm install
+# or
+yarn install
+```
+
+3. Configure the API base URL in `src/environments/environment.ts` (see below).
+4. Run the dev server:
+
+```bash
+npm start
+# or
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200` in your browser.
 
-## Code scaffolding
+---
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Environment / Configuration
 
-```bash
-ng generate component component-name
+The frontend expects a single environment variable `apiBaseUrl` used by the service:
+
+`src/environments/environment.ts`:
+
+```ts
+export const environment = {
+  production: false,
+  apiBaseUrl: 'http://localhost:3000/api' // example — adjust to your backend
+};
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+For production build, update `src/environments/environment.prod.ts` accordingly.
 
-```bash
-ng generate --help
+---
+
+## Available scripts
+
+Common npm scripts (add to `package.json` if not present):
+
+```json
+{
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build --configuration production",
+    "test": "ng test",
+    "lint": "ng lint",
+    "e2e": "ng e2e"
+  }
+}
 ```
 
-## Building
+Run `npm run <script>` as needed.
 
-To build the project run:
+---
 
-```bash
-ng build
+## Project structure (relevant files)
+
+```
+src/
+  app/
+    models/
+      device.model.ts            # Device interface
+    services/
+      devices.service.ts         # HTTP calls to backend
+    components/
+      smart-devices/
+        smart-devices.component.ts
+        smart-devices.component.html
+        smart-devices.component.css
+    app.module.ts
+  environments/
+    environment.ts
+    environment.prod.ts
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+---
 
-## Running unit tests
+## API contract (expected backend)
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+The frontend assumes a REST API with the following endpoints. Adjust `DevicesService` if your API differs.
 
-```bash
-ng test
+* `GET /devices`
+
+  * Response: `200 OK`
+
+  ```json
+  [
+    { "_id": "abc123", "name": "Lamp", "status": true },
+    { "_id": "def456", "name": "Heater", "status": false }
+  ]
+  ```
+
+* `POST /devices`
+
+  * Request body:
+
+  ```json
+  { "name": "New device", "status": false }
+  ```
+
+  * Response: `201 Created` (single device object)
+
+* `PATCH /devices/:id` (update name or status)
+
+  * Request body examples:
+
+    * Update status: `{ "status": true }`
+    * Update name: `{ "name": "New name" }`
+  * Response: updated device object
+
+* `DELETE /devices/:id`
+
+  * Response: `204 No Content` or `200 OK`
+
+### Mock backend (optional)
+
+You can use `json-server` or `node json-server` as a quick mock:
+
+`db.json` example:
+
+```json
+{
+  "devices": [
+    { "_id": "1", "name": "Lamp", "status": true },
+    { "_id": "2", "name": "Heater", "status": false }
+  ]
+}
 ```
 
-## Running end-to-end tests
+Note: `json-server` uses `id` by default — adapt the frontend or write a small wrapper so `_id` is returned.
 
-For end-to-end (e2e) testing, run:
+---
 
-```bash
-ng e2e
-```
+## Implementation notes & patterns
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+* **Typed models**: `Device` interface ensures compile-time safety.
+* **Service layer**: `DevicesService` encapsulates HTTP operations and sets a single place to change endpoints or headers.
+* **Reactive component**: `vm$` (view-model observable) holds `{ devices, loading, error }` and is consumed via the `async` pipe in the template — no manual subscriptions for list rendering.
+* **Per-device action state**: `BehaviorSubject<Set<string>>` used to track which device ids are currently in-progress (toggle/delete/update), enabling buttons to be disabled while actions run.
+* **OnPush change detection**: better performance and predictable update model.
+* **Form validation**: create and edit forms validate `required` and `maxlength`.
+* **Pessimistic updates**: the UI waits for server confirmation and then reloads the list. (You could implement optimistic updates for snappier UX.)
 
-## Additional Resources
+---
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Testing
+
+* Unit tests: `npm test` (uses Karma/Jasmine by default in Angular CLI projects).
+* E2E tests: `npm run e2e` (Protractor or Playwright depending on setup).
+
+Write unit tests for `DevicesService` (mock `HttpClient`) and `SmartDevicesComponent` (stub `DevicesService` and test UI flows: create, toggle, edit, delete, in-progress states).
+
+---
+
+## Troubleshooting
+
+* **`never[]` or weird typing errors**: ensure service methods return correctly typed observables: `getDevices(): Observable<Device[]> { return this.http.get<Device[]>(this.base); }`
+* **CORS errors**: enable CORS on your backend or use a proxy during development (`proxy.conf.json`) and run `ng serve --proxy-config proxy.conf.json`.
+* **IDs mismatch**: if your backend returns `id` instead of `_id`, either adapt the model or map the API response in the service.
+
+---
+
+## Possible improvements
+
+* Replace Bootstrap with Angular Material for richer components (dialogs, snackbars, switches).
+* Add optimistic UI updates with rollback on failure.
+* Add per-device web-socket or SSE updates for real-time status.
+* Add pagination or search if device list becomes large.
+* Add unit & e2e tests, CI pipeline, linting rules, prettier.
+* Add toasts/notifications for success/failure toasts (e.g., `ngx-toastr` or Angular Material snackbars).
+
+---
+
+## Contributing
+
+Contributions, fixes, and improvements are welcome. Open issues/pull requests and follow standard Angular style and lint rules.
+
+---
+
+## License
+
+No License
